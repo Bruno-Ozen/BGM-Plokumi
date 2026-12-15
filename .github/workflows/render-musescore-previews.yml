@@ -133,6 +133,15 @@ jobs:
           print(f"Downloaded: {destination}")
           PY
 
+      - name: Install MuseScore runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libegl1 \
+            libopengl0 \
+            libjack0 \
+            libpipewire-0.3-0
+
       - name: Extract MuseScore AppImage
         run: |
           chmod +x /tmp/MuseScore-Studio.AppImage
