@@ -1,0 +1,58 @@
+# Mapeamento de Keyswitches - METAL-GTX_Full (Sforzando / SFZ: C4 = MIDI 60)
+# Formato: articulacao = numero_nota_midi (deixe vazio apos o '=' se nao existir)
+
+# --- Palhetada Padrao (Sustain) ---
+sus_down = 17               # f0
+sus_up = 18                 # f#0
+sus_alt = 19                # g0
+
+# --- Palm Mute ---
+mute_down = 20              # g#0
+mute_up = 21                # a0
+mute_alt = 22               # a#0
+
+# --- Notas Abafadas / Dead Notes (X-Notehead) ---
+mute_fret_down = 14         # d0
+mute_fret_up = 15           # d#0
+mute_fret_alt = 16          # e0
+
+# --- Harmonicos ---
+natural_harmonics = 9       # a-1
+pinch_harmonics = 10        # a#-1 (Picking_Harmonics)
+
+# --- Legato e Slides ---
+hammer_on = 26              # d1
+pull_off = 25               # c#1
+hammer_pull = 29            # f1 (Pseudo_Legato)
+slide_down = 23             # b0
+slide_up = 24               # c1
+slide_in = 27               # d#1
+slide_out = 28              # e1
+portament = 96              # c7
+
+# --- Bends e Pitch Bend ---
+bending_ht = 91             # g6  (Bend sampleado de 0.5 tom / 1 semitom)
+bending_wt = 92             # g#6 (Bend sampleado de 1 tom / 2 semitons)
+bending_1ht = 93            # a6  (Bend sampleado de 1.5 tom / 3 semitons)
+unison_bend_auto = 94       # a#6
+unison_bend_manual = 95     # b6
+sus_pbr12 = 97              # c#7 (Sustain com alcance de Pitch Bend +/- 12 semitons)
+sus_pbr24 = 98              # d7  (Sustain com alcance de Pitch Bend +/- 24 semitons)
+
+# --- Trinados (Trills) ---
+trill_ht = 99               # d#7 (0.5 tom)
+trill_wt = 100              # e7  (1 tom)
+trill_min3 = 101            # f7  (1.5 tom / 3a menor)
+trill_maj3 = 102            # f#7 (2 tons / 3a maior)
+
+# --- Acordes / Rasgueado (Brush) ---
+brush_down = 11             # b-1
+brush_up = 12               # c0
+brush_alt = 13              # c#0
+
+# --- Efeitos Especiais (via texto no MuseScore) ---
+chromatic_run = 4           # e-1
+slide_fx_down = 5           # f-1
+slide_fx_up = 6             # f#-1
+slide_fx_wow = 7            # g-1
+pick_scratch = 8            # g#-1

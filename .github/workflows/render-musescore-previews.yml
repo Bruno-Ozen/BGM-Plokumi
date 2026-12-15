@@ -1,0 +1,186 @@
+
+name: Render MuseScore Previews
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "music/sources/arrangements/**"
+      - "tools/audio/render_musescore_previews.py"
+      - ".github/workflows/render-musescore-previews.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: musescore-preview-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout BGM-Plokumi
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Git subtree
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git-subtree
+
+      - name: Download latest stable MuseScore 4
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          import shutil
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+
+          api_url = (
+              "https://api.github.com/repos/"
+              "musescore/MuseScore/releases?per_page=100"
+          )
+
+          request = Request(
+              api_url,
+              headers={
+                  "Accept": "application/vnd.github+json",
+                  "User-Agent": "BGM-Plokumi-CI",
+              },
+          )
+
+          with urlopen(request, timeout=30) as response:
+              releases = json.load(response)
+
+          stable_releases = [
+              release
+              for release in releases
+              if not release["draft"]
+              and not release["prerelease"]
+              and re.fullmatch(
+                  r"v4\.\d+\.\d+",
+                  release["tag_name"],
+              )
+          ]
+
+          if not stable_releases:
+              raise RuntimeError(
+                  "No stable MuseScore 4 release found."
+              )
+
+          latest = max(
+              stable_releases,
+              key=lambda release: release["published_at"],
+          )
+
+          assets = [
+              asset
+              for asset in latest["assets"]
+              if asset["name"].lower().endswith(".appimage")
+          ]
+
+          x86_assets = [
+              asset
+              for asset in assets
+              if any(
+                  architecture in asset["name"].lower()
+                  for architecture in (
+                      "x86_64",
+                      "x86-64",
+                      "amd64",
+                      "x64",
+                  )
+              )
+          ]
+
+          if x86_assets:
+              asset = x86_assets[0]
+          elif len(assets) == 1:
+              asset = assets[0]
+          else:
+              raise RuntimeError(
+                  "Unable to identify the x86_64 AppImage."
+              )
+
+          destination = Path("/tmp/MuseScore-Studio.AppImage")
+
+          download_request = Request(
+              asset["browser_download_url"],
+              headers={"User-Agent": "BGM-Plokumi-CI"},
+          )
+
+          print(f"Downloading {latest['tag_name']}")
+          print(f"Asset: {asset['name']}")
+
+          with urlopen(download_request, timeout=180) as response:
+              with destination.open("wb") as output:
+                  shutil.copyfileobj(response, output)
+
+          print(f"Downloaded: {destination}")
+          PY
+
+      - name: Extract MuseScore AppImage
+        run: |
+          chmod +x /tmp/MuseScore-Studio.AppImage
+
+          cd /tmp
+          ./MuseScore-Studio.AppImage --appimage-extract
+
+          echo "MUSESCORE_BIN=/tmp/squashfs-root/AppRun" >> "$GITHUB_ENV"
+
+      - name: Verify MuseScore
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          "$MUSESCORE_BIN" --version
+
+      - name: Render MP3 previews
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python3 tools/audio/render_musescore_previews.py
+
+      - name: Commit updated MP3 previews
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A music/exports/musescore-previews
+
+          if git diff --cached --quiet; then
+            echo "No MP3 updates required."
+          else
+            git commit -m "chore(audio): refresh MuseScore previews [skip ci]"
+            git push origin HEAD:main
+          fi
+
+      - name: Update individual arrangement histories
+        run: |
+          shopt -s nullglob
+
+          for arrangement_dir in music/sources/arrangements/*/; do
+            arrangement_name="$(basename "$arrangement_dir")"
+            prefix="${arrangement_dir%/}"
+
+            if ! find "$prefix" -type f \
+              \( -iname "*.mscx" -o -iname "*.mscz" \) \
+              -print -quit | grep -q .; then
+              continue
+            fi
+
+            echo "Updating history: $arrangement_name"
+
+            split_commit="$(
+              git subtree split --prefix="$prefix"
+            )"
+
+            git push origin \
+              "$split_commit:refs/heads/arrangement/$arrangement_name"
+          done
