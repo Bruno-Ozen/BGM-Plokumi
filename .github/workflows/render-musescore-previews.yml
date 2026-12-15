@@ -35,9 +35,12 @@ jobs:
           git subtree --help
 
       - name: Download latest stable MuseScore 4
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
           import json
+          import os
           import re
           import shutil
           from pathlib import Path
@@ -48,13 +51,14 @@ jobs:
               "musescore/MuseScore/releases?per_page=100"
           )
 
-          request = Request(
-              api_url,
-              headers={
-                  "Accept": "application/vnd.github+json",
-                  "User-Agent": "BGM-Plokumi-CI",
-              },
-          )
+          headers = {
+              "Accept": "application/vnd.github+json",
+              "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+              "X-GitHub-Api-Version": "2022-11-28",
+              "User-Agent": "BGM-Plokumi-GitHub-Actions",
+          }
+
+          request = Request(api_url, headers=headers)
 
           with urlopen(request, timeout=30) as response:
               releases = json.load(response)
@@ -106,18 +110,21 @@ jobs:
               asset = assets[0]
           else:
               raise RuntimeError(
-                  "Unable to identify the x86_64 AppImage."
+                  "Unable to identify the x86_64 AppImage. "
+                  f"Available assets: {[a['name'] for a in assets]}"
               )
 
           destination = Path("/tmp/MuseScore-Studio.AppImage")
 
-          download_request = Request(
-              asset["browser_download_url"],
-              headers={"User-Agent": "BGM-Plokumi-CI"},
-          )
-
           print(f"Downloading {latest['tag_name']}")
           print(f"Asset: {asset['name']}")
+
+          download_request = Request(
+              asset["browser_download_url"],
+              headers={
+                  "User-Agent": "BGM-Plokumi-GitHub-Actions",
+              },
+          )
 
           with urlopen(download_request, timeout=180) as response:
               with destination.open("wb") as output:
@@ -184,3 +191,4 @@ jobs:
             git push origin \
               "$split_commit:refs/heads/arrangement/$arrangement_name"
           done
+
