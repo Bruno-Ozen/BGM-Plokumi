@@ -1,0 +1,12 @@
+{
+  "entries": {
+    "kumiplok-main-theme/kumiplok-main-theme.mscx": {
+      "musescore_version": "4.7.8",
+      "output_relpath": "kumiplok-main-theme/kumiplok-main-theme.mp3",
+      "output_size": 2963747,
+      "sound_profile": "MuseScore Basic",
+      "source_sha256": "7e0896cb9dd790d015041eadead2220e7bb7267b7de325c84ce016ce77afd1f0"
+    }
+  },
+  "schema_version": 1
+}
