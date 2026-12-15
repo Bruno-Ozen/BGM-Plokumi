@@ -153,16 +153,12 @@ jobs:
           echo "MUSESCORE_BIN=/tmp/squashfs-root/AppRun" >> "$GITHUB_ENV"
 
       - name: Verify MuseScore
-        env:
-          QT_QPA_PLATFORM: offscreen
         run: |
-          "$MUSESCORE_BIN" --version
+          QT_QPA_PLATFORM=offscreen "$MUSESCORE_BIN" --version
 
       - name: Render MP3 previews
-        env:
-          QT_QPA_PLATFORM: offscreen
         run: |
-          python3 tools/audio/render_musescore_previews.py
+          QT_QPA_PLATFORM=offscreen python3 tools/audio/render_musescore_previews.py
 
       - name: Commit updated MP3 previews
         run: |
