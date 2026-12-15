@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synchronize MuseScore MP3 previews into docs/ for GitHub Pages playback."""
+"""Synchronize MuseScore and DAW MP3 previews into docs/ for GitHub Pages."""
 
 from __future__ import annotations
 
@@ -17,11 +17,14 @@ from typing import Any, Mapping, Sequence
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_PREVIEWS_DIR = REPO_ROOT / "music" / "exports" / "musescore-previews"
+DEFAULT_MUSESCORE_DIR = REPO_ROOT / "music" / "exports" / "musescore-previews"
+DEFAULT_DAW_DIR = REPO_ROOT / "music" / "exports" / "daw-previews"
 DEFAULT_DOCS_DIR = REPO_ROOT / "docs"
+
 AUDIO_SUBDIR = "audio"
 CATALOG_FILENAME = "tracks.json"
-CATALOG_SCHEMA_VERSION = 1
+CATALOG_SCHEMA_VERSION = 2
+DEFAULT_AUTHOR = "Bruno Henrique de Pinho"
 
 DEFAULT_TITLE_OVERRIDES: dict[str, str] = {
     "kumiplok-main-theme": "Kumiplok - Main Theme (from Plokumi)",
@@ -32,7 +35,7 @@ DEFAULT_TITLE_OVERRIDES: dict[str, str] = {
 class SyncSummary:
     """Statistics produced by a catalog synchronization run."""
 
-    discovered: int
+    tracks: int
     copied: int
     unchanged: int
     removed: int
@@ -144,7 +147,7 @@ def remove_stale_audio(
     expected_files: set[Path],
     dry_run: bool = False,
 ) -> list[Path]:
-    """Remove MP3 files in docs/audio that are no longer present in previews."""
+    """Remove MP3 files in docs/audio that are no longer present in sources."""
     if not audio_dir.is_dir():
         return []
 
@@ -172,57 +175,66 @@ def remove_stale_audio(
 
 
 def sync_pages_catalog(
-    previews_dir: Path,
+    musescore_dir: Path,
+    daw_dir: Path,
     docs_dir: Path,
     dry_run: bool = False,
     verbose: bool = False,
     title_overrides: Mapping[str, str] | None = None,
+    author: str = DEFAULT_AUTHOR,
 ) -> SyncSummary:
-    """Synchronize MP3 previews to docs/audio and regenerate docs/tracks.json."""
+    """Synchronize MuseScore and DAW previews to docs/audio and update tracks.json."""
     audio_dir = docs_dir / AUDIO_SUBDIR
     catalog_path = docs_dir / CATALOG_FILENAME
 
-    relative_previews = discover_previews(previews_dir)
-    expected_destinations: set[Path] = set()
-    tracks: list[dict[str, Any]] = []
-    seen_ids: set[str] = set()
+    source_roots: dict[str, Path] = {
+        "musescore": musescore_dir,
+        "daw": daw_dir,
+    }
 
+    expected_destinations: set[Path] = set()
+    grouped_tracks: dict[str, dict[str, Any]] = {}
     copied = 0
     unchanged = 0
 
-    for rel_path in relative_previews:
-        src = previews_dir / rel_path
-        dst = audio_dir / rel_path
-        expected_destinations.add(dst)
+    for source_kind, source_root in source_roots.items():
+        for rel_path in discover_previews(source_root):
+            src = source_root / rel_path
+            dst = audio_dir / source_kind / rel_path
+            expected_destinations.add(dst)
 
-        if files_are_identical(src, dst):
-            unchanged += 1
-            if verbose:
-                print(f"Unchanged: {rel_path.as_posix()}")
-        else:
-            copied += 1
-            if dry_run:
-                print(f"[DRY-RUN] Would copy: {rel_path.as_posix()}")
-            else:
-                copy_file_atomic(src, dst)
+            if files_are_identical(src, dst):
+                unchanged += 1
                 if verbose:
-                    print(f"Copied: {rel_path.as_posix()}")
+                    print(f"Unchanged [{source_kind}]: {rel_path.as_posix()}")
+            else:
+                copied += 1
+                if dry_run:
+                    print(f"[DRY-RUN] Would copy [{source_kind}]: {rel_path.as_posix()}")
+                else:
+                    copy_file_atomic(src, dst)
+                    if verbose:
+                        print(f"Copied [{source_kind}]: {rel_path.as_posix()}")
 
-        track_id = rel_path.with_suffix("").as_posix()
-        if track_id in seen_ids:
-            continue
-        seen_ids.add(track_id)
+            track_id = rel_path.with_suffix("").as_posix()
+            if track_id not in grouped_tracks:
+                category = rel_path.parts[0] if len(rel_path.parts) > 1 else "general"
+                grouped_tracks[track_id] = {
+                    "id": track_id,
+                    "title": format_track_title(
+                        rel_path, title_overrides=title_overrides
+                    ),
+                    "category": category,
+                    "sources": {
+                        "musescore": None,
+                        "daw": None,
+                    },
+                }
 
-        category = rel_path.parts[0] if len(rel_path.parts) > 1 else "general"
-        tracks.append(
-            {
-                "id": track_id,
-                "title": format_track_title(rel_path, title_overrides=title_overrides),
-                "file": (Path(AUDIO_SUBDIR) / rel_path).as_posix(),
-                "category": category,
+            grouped_tracks[track_id]["sources"][source_kind] = {
+                "file": (Path(AUDIO_SUBDIR) / source_kind / rel_path).as_posix(),
                 "size_bytes": src.stat().st_size,
             }
-        )
 
     stale = remove_stale_audio(audio_dir, expected_destinations, dry_run=dry_run)
     for stale_path in stale:
@@ -231,8 +243,10 @@ def sync_pages_catalog(
         elif verbose:
             print(f"Removed: {stale_path}")
 
+    tracks = [grouped_tracks[key] for key in sorted(grouped_tracks)]
     catalog_payload = {
         "schema_version": CATALOG_SCHEMA_VERSION,
+        "author": author,
         "tracks": tracks,
     }
 
@@ -241,7 +255,7 @@ def sync_pages_catalog(
         write_json_atomic(catalog_path, catalog_payload)
 
     return SyncSummary(
-        discovered=len(relative_previews),
+        tracks=len(tracks),
         copied=copied,
         unchanged=unchanged,
         removed=len(stale),
@@ -251,13 +265,19 @@ def sync_pages_catalog(
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """Parse CLI arguments."""
     parser = argparse.ArgumentParser(
-        description="Sync MuseScore MP3 previews into docs/ for GitHub Pages."
+        description="Sync MuseScore and DAW MP3 previews into docs/ for GitHub Pages."
     )
     parser.add_argument(
         "--source-dir",
         type=Path,
-        default=DEFAULT_PREVIEWS_DIR,
-        help=f"Source previews directory (default: {DEFAULT_PREVIEWS_DIR}).",
+        default=DEFAULT_MUSESCORE_DIR,
+        help=f"MuseScore previews directory (default: {DEFAULT_MUSESCORE_DIR}).",
+    )
+    parser.add_argument(
+        "--daw-dir",
+        type=Path,
+        default=DEFAULT_DAW_DIR,
+        help=f"DAW previews directory (default: {DEFAULT_DAW_DIR}).",
     )
     parser.add_argument(
         "--docs-dir",
@@ -284,7 +304,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     try:
         summary = sync_pages_catalog(
-            previews_dir=args.source_dir,
+            musescore_dir=args.source_dir,
+            daw_dir=args.daw_dir,
             docs_dir=args.docs_dir,
             dry_run=args.dry_run,
             verbose=args.verbose,
@@ -294,7 +315,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     print(
-        f"Pages catalog sync complete: {summary.discovered} track(s), "
+        f"Pages catalog sync complete: {summary.tracks} track(s), "
         f"{summary.copied} copied, {summary.unchanged} unchanged, "
         f"{summary.removed} removed."
     )

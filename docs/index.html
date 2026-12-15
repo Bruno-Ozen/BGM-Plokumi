@@ -10,15 +10,19 @@
   <main class="container">
     <header class="page-header">
       <h1>BGM-Plokumi</h1>
+      <p class="author-line">Composed by <strong>Bruno Henrique de Pinho</strong></p>
       <p class="subtitle">
-        MuseScore 4 demonstrative soundtrack previews for <strong>Plokumi</strong>.
-        Final in-game audio is produced separately in a DAW.
+        Original soundtrack previews for <strong>Plokumi</strong> — listen to MuseScore 4 sketches
+        and finished DAW mixes directly in your browser.
       </p>
     </header>
 
     <section class="player-card" aria-labelledby="now-playing-heading">
       <div class="player-meta">
-        <span id="now-playing-heading" class="eyebrow">Now Selected</span>
+        <div class="eyebrow-row">
+          <span id="now-playing-heading" class="eyebrow">Now Selected</span>
+          <span id="source-pill" class="source-pill" hidden></span>
+        </div>
         <h2 id="track-title" class="track-title">Loading catalog...</h2>
         <div class="status-row">
           <span id="player-status" class="status-badge" role="status" aria-live="polite">
@@ -37,7 +41,7 @@
 
     <section class="playlist-card" aria-labelledby="playlist-heading">
       <div class="playlist-header">
-        <h2 id="playlist-heading">Playlist</h2>
+        <h2 id="playlist-heading">Soundtrack</h2>
         <span id="track-count" class="track-count">0 tracks</span>
       </div>
 
@@ -46,6 +50,10 @@
         No MP3 previews are published yet.
       </p>
     </section>
+
+    <footer class="page-footer">
+      <p>BGM-Plokumi · Bruno Henrique de Pinho</p>
+    </footer>
   </main>
 
   <script src="./script.js" defer></script>

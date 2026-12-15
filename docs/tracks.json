@@ -1,12 +1,18 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
+  "author": "Bruno Henrique de Pinho",
   "tracks": [
     {
       "id": "kumiplok-main-theme/kumiplok-main-theme",
       "title": "Kumiplok - Main Theme (from Plokumi)",
-      "file": "audio/kumiplok-main-theme/kumiplok-main-theme.mp3",
       "category": "kumiplok-main-theme",
-      "size_bytes": 2963747
+      "sources": {
+        "musescore": {
+          "file": "audio/musescore/kumiplok-main-theme/kumiplok-main-theme.mp3",
+          "size_bytes": 2963747
+        },
+        "daw": null
+      }
     }
   ]
 }

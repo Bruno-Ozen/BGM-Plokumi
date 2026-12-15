@@ -2,9 +2,14 @@
   "use strict";
 
   const CATALOG_URL = "./tracks.json";
+  const SOURCE_LABELS = {
+    musescore: "MuseScore Preview",
+    daw: "DAW Preview",
+  };
 
   const audioPlayer = document.getElementById("audio-player");
   const trackTitleEl = document.getElementById("track-title");
+  const sourcePillEl = document.getElementById("source-pill");
   const statusEl = document.getElementById("player-status");
   const timeDisplayEl = document.getElementById("time-display");
   const errorBannerEl = document.getElementById("error-banner");
@@ -14,6 +19,7 @@
 
   let tracks = [];
   let activeIndex = -1;
+  let activeSource = null;
 
   function formatTime(seconds) {
     if (!Number.isFinite(seconds) || seconds < 0) {
@@ -49,40 +55,102 @@
     errorBannerEl.hidden = true;
   }
 
+  function createIconSvg(kind) {
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    svg.classList.add("source-btn-icon");
+
+    const path = document.createElementNS(svgNS, "path");
+    if (kind === "musescore") {
+      // Musical eighth note icon
+      path.setAttribute("d", "M9 18V5l12-2v13");
+      const c1 = document.createElementNS(svgNS, "circle");
+      c1.setAttribute("cx", "6");
+      c1.setAttribute("cy", "18");
+      c1.setAttribute("r", "3");
+      const c2 = document.createElementNS(svgNS, "circle");
+      c2.setAttribute("cx", "18");
+      c2.setAttribute("cy", "16");
+      c2.setAttribute("r", "3");
+      svg.append(path, c1, c2);
+    } else {
+      // DAW audio waveform / studio faders icon
+      path.setAttribute("d", "M3 12h3l3-7 4 14 3-7h5");
+      svg.append(path);
+    }
+    return svg;
+  }
+
+  function updateSourcePill(sourceKind) {
+    if (!sourceKind) {
+      sourcePillEl.hidden = true;
+      sourcePillEl.textContent = "";
+      sourcePillEl.className = "source-pill";
+      return;
+    }
+    sourcePillEl.hidden = false;
+    sourcePillEl.textContent = SOURCE_LABELS[sourceKind];
+    sourcePillEl.className = `source-pill is-${sourceKind}`;
+  }
+
   function updatePlaylistUI() {
-    const buttons = playlistEl.querySelectorAll(".playlist-item-btn");
-    buttons.forEach((button, index) => {
-      const isActive = index === activeIndex;
-      button.classList.toggle("is-active", isActive);
-      button.setAttribute("aria-current", isActive ? "true" : "false");
-      const stateLabel = button.querySelector(".playlist-state");
-      if (stateLabel) {
-        if (!isActive) {
-          stateLabel.textContent = "";
-        } else if (audioPlayer.error) {
-          stateLabel.textContent = "Error";
-        } else if (!audioPlayer.paused) {
-          stateLabel.textContent = "Playing";
-        } else {
-          stateLabel.textContent = "Selected";
+    const groups = playlistEl.querySelectorAll(".track-group");
+    groups.forEach((group, index) => {
+      const isGroupActive = index === activeIndex;
+      group.classList.toggle("is-active", isGroupActive);
+
+      const buttons = group.querySelectorAll(".source-btn");
+      buttons.forEach((button) => {
+        const kind = button.dataset.source;
+        const isBtnActive = isGroupActive && kind === activeSource;
+        button.classList.toggle("is-active", isBtnActive);
+        button.setAttribute("aria-pressed", isBtnActive ? "true" : "false");
+
+        const badge = button.querySelector(".source-btn-badge");
+        if (!badge) {
+          return;
         }
-      }
+        if (button.disabled) {
+          badge.textContent = "Unavailable";
+        } else if (!isBtnActive) {
+          badge.textContent = "";
+        } else if (audioPlayer.error) {
+          badge.textContent = "Error";
+        } else if (!audioPlayer.paused) {
+          badge.textContent = "Playing";
+        } else {
+          badge.textContent = "Selected";
+        }
+      });
     });
   }
 
-  function selectTrack(index, shouldPlay) {
+  function selectTrackSource(index, sourceKind, shouldPlay) {
     if (index < 0 || index >= tracks.length) {
       return;
     }
-
     const track = tracks[index];
+    const sourceEntry = track.sources && track.sources[sourceKind];
+    if (!sourceEntry || !sourceEntry.file) {
+      return;
+    }
+
     activeIndex = index;
+    activeSource = sourceKind;
     clearError();
     trackTitleEl.textContent = track.title;
+    updateSourcePill(sourceKind);
     setStatus("Loading...", "is-loading");
     timeDisplayEl.textContent = "0:00 / 0:00";
 
-    audioPlayer.src = track.file;
+    audioPlayer.src = sourceEntry.file;
     audioPlayer.load();
     updatePlaylistUI();
 
@@ -97,6 +165,46 @@
     }
   }
 
+  function createSourceButton(track, index, sourceKind) {
+    const sourceEntry = track.sources && track.sources[sourceKind];
+    const isAvailable = Boolean(sourceEntry && sourceEntry.file);
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `source-btn source-btn--${sourceKind}`;
+    button.dataset.source = sourceKind;
+    button.disabled = !isAvailable;
+    button.setAttribute("aria-pressed", "false");
+    if (!isAvailable) {
+      button.title = `${SOURCE_LABELS[sourceKind]} is not available yet`;
+    }
+
+    const icon = createIconSvg(sourceKind);
+    const label = document.createElement("span");
+    label.textContent = SOURCE_LABELS[sourceKind];
+
+    const badge = document.createElement("span");
+    badge.className = "source-btn-badge";
+    badge.textContent = isAvailable ? "" : "Unavailable";
+
+    button.append(icon, label, badge);
+
+    if (isAvailable) {
+      button.addEventListener("click", () => {
+        const sameSelection = index === activeIndex && activeSource === sourceKind;
+        if (sameSelection && !audioPlayer.paused) {
+          audioPlayer.pause();
+        } else if (sameSelection && audioPlayer.src && !audioPlayer.error) {
+          audioPlayer.play().catch(() => {});
+        } else {
+          selectTrackSource(index, sourceKind, true);
+        }
+      });
+    }
+
+    return button;
+  }
+
   function renderPlaylist() {
     playlistEl.innerHTML = "";
     trackCountEl.textContent =
@@ -105,6 +213,7 @@
     if (tracks.length === 0) {
       emptyStateEl.hidden = false;
       trackTitleEl.textContent = "No previews available";
+      updateSourcePill(null);
       setStatus("Empty", "");
       return;
     }
@@ -113,38 +222,41 @@
 
     tracks.forEach((track, index) => {
       const item = document.createElement("li");
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "playlist-item-btn";
-      button.addEventListener("click", () => {
-        if (index === activeIndex && !audioPlayer.paused) {
-          audioPlayer.pause();
-        } else if (index === activeIndex && audioPlayer.src && !audioPlayer.error) {
-          audioPlayer.play().catch(() => {});
-        } else {
-          selectTrack(index, true);
-        }
-      });
+      item.className = "track-group";
 
-      const mainSpan = document.createElement("span");
-      mainSpan.className = "playlist-item-main";
+      const header = document.createElement("div");
+      header.className = "track-group-header";
 
-      const indexSpan = document.createElement("span");
-      indexSpan.className = "playlist-index";
-      indexSpan.textContent = `${index + 1}.`;
+      const indexEl = document.createElement("span");
+      indexEl.className = "track-group-index";
+      indexEl.textContent = `${index + 1}.`;
 
-      const nameSpan = document.createElement("span");
-      nameSpan.className = "playlist-name";
-      nameSpan.textContent = track.title;
+      const titleEl = document.createElement("h3");
+      titleEl.className = "track-group-title";
+      titleEl.textContent = track.title;
 
-      const stateSpan = document.createElement("span");
-      stateSpan.className = "playlist-state";
+      header.append(indexEl, titleEl);
 
-      mainSpan.append(indexSpan, nameSpan);
-      button.append(mainSpan, stateSpan);
-      item.append(button);
+      const actions = document.createElement("div");
+      actions.className = "source-actions";
+      actions.append(
+        createSourceButton(track, index, "musescore"),
+        createSourceButton(track, index, "daw")
+      );
+
+      item.append(header, actions);
       playlistEl.append(item);
     });
+  }
+
+  function pickDefaultSource(track) {
+    if (track.sources && track.sources.daw) {
+      return "daw";
+    }
+    if (track.sources && track.sources.musescore) {
+      return "musescore";
+    }
+    return null;
   }
 
   audioPlayer.addEventListener("loadstart", () => {
@@ -190,9 +302,10 @@
   audioPlayer.addEventListener("error", () => {
     const activeTrack = tracks[activeIndex];
     const title = activeTrack ? activeTrack.title : "Selected track";
+    const sourceLabel = activeSource ? SOURCE_LABELS[activeSource] : "Audio";
     setStatus("Error", "is-error");
     showError(
-      `Unable to load or play "${title}". Please choose another track from the playlist.`
+      `Unable to load or play "${title}" (${sourceLabel}). Please choose another preview.`
     );
     updatePlaylistUI();
   });
@@ -207,7 +320,10 @@
       tracks = Array.isArray(data.tracks) ? data.tracks : [];
       renderPlaylist();
       if (tracks.length > 0) {
-        selectTrack(0, false);
+        const defaultSource = pickDefaultSource(tracks[0]);
+        if (defaultSource) {
+          selectTrackSource(0, defaultSource, false);
+        }
       }
     } catch (error) {
       tracks = [];
