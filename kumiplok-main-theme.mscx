@@ -496,7 +496,8 @@
           <voice>0</voice>
           <name>Low Floor Tom</name>
           <stem>1</stem>
-          <panelRow>1</panelRow>
+          <shortcut>H</shortcut>
+          <panelRow>0</panelRow>
           <panelColumn>7</panelColumn>
           </Drum>
         <Drum pitch="42">
@@ -515,8 +516,7 @@
           <voice>0</voice>
           <name>High Floor Tom</name>
           <stem>1</stem>
-          <shortcut>H</shortcut>
-          <panelRow>0</panelRow>
+          <panelRow>1</panelRow>
           <panelColumn>7</panelColumn>
           </Drum>
         <Drum pitch="44">
@@ -582,6 +582,7 @@
           <voice>0</voice>
           <name>High Tom</name>
           <stem>1</stem>
+          <shortcut>E</shortcut>
           <panelRow>1</panelRow>
           <panelColumn>4</panelColumn>
           </Drum>
@@ -3974,7 +3975,6 @@
         </Measure>
       <Measure>
         <eid>/6iNHvomuyB_vlvRwUkiaML</eid>
-        <endRepeat>2</endRepeat>
         <voice>
           <Chord>
             <eid>ESvn1kBN/1N_sk/Dd8/Q1IG</eid>
@@ -22275,7 +22275,7 @@
               </Note>
             </Chord>
           <Rest>
-            <eid>/aVGrcy9oSJ_0uHO0g5B6cH</eid>
+            <eid>Wz3/kDom7gL_omC5p5vQA3I</eid>
             <durationType>eighth</durationType>
             </Rest>
           <Chord>
@@ -22288,8 +22288,13 @@
             <StemDirection>up</StemDirection>
             <Note>
               <eid>QAjmj894ZTG_K9pgvUt6WcC</eid>
-              <pitch>49</pitch>
-              <tpc>21</tpc>
+              <pitch>38</pitch>
+              <tpc>16</tpc>
+              </Note>
+            <Note>
+              <eid>P7n3UnqyvkN_hQsGH6nazoN</eid>
+              <pitch>42</pitch>
+              <tpc>20</tpc>
               <head>cross</head>
               </Note>
             </Chord>
@@ -22315,15 +22320,16 @@
           <Chord>
             <eid>WTQ4GrQAacB_skTld8mAVjH</eid>
             <durationType>eighth</durationType>
-            <Articulation>
-              <subtype>articAccentAbove</subtype>
-              <eid>ywi4eHx6kxN_+hdBDmg3QtH</eid>
-              </Articulation>
             <StemDirection>up</StemDirection>
             <Note>
-              <eid>bJt/7OSG/WP_uqF0po07gKK</eid>
-              <pitch>49</pitch>
-              <tpc>21</tpc>
+              <eid>De/B7F9MrYO_D1WSQGQyrYG</eid>
+              <pitch>38</pitch>
+              <tpc>16</tpc>
+              </Note>
+            <Note>
+              <eid>yHAsYzNlvJL_b/1qHMf/tyJ</eid>
+              <pitch>42</pitch>
+              <tpc>20</tpc>
               <head>cross</head>
               </Note>
             </Chord>
@@ -22351,16 +22357,10 @@
               <tpc>14</tpc>
               </Note>
             </Chord>
-          <Chord>
-            <eid>vShX/6f+0oE_YIrmFcn7U9I</eid>
+          <Rest>
+            <eid>XqY7gpyXIJL_gbTeTJ7nXZD</eid>
             <durationType>eighth</durationType>
-            <StemDirection>down</StemDirection>
-            <Note>
-              <eid>JBChi99OoDI_mxtwOhjIbcC</eid>
-              <pitch>36</pitch>
-              <tpc>14</tpc>
-              </Note>
-            </Chord>
+            </Rest>
           <Chord>
             <eid>DDDAxKXKAi_0ljsZxeGnxB</eid>
             <durationType>eighth</durationType>
@@ -22388,25 +22388,14 @@
               <tpc>14</tpc>
               </Note>
             </Chord>
-          <Chord>
-            <eid>rc5VsaLrLtO_9sofUDAi7pF</eid>
+          <Rest>
+            <eid>pC/iq2OasYN_IIOh1J77mQM</eid>
             <durationType>eighth</durationType>
-            <StemDirection>down</StemDirection>
-            <Note>
-              <eid>zSOvAgzGCxL_FarUD/VzrxD</eid>
-              <pitch>36</pitch>
-              <tpc>14</tpc>
-              </Note>
-            </Chord>
-          <Chord>
-            <eid>oxTRJ3AAq5E_LKL/P8f8bsP</eid>
+            </Rest>
+          <Rest>
+            <eid>2kW+Mvel8QO_8h5U+k6UaPJ</eid>
             <durationType>eighth</durationType>
-            <Note>
-              <eid>QlIHKysySoG_v7PzDZwy3pE</eid>
-              <pitch>36</pitch>
-              <tpc>14</tpc>
-              </Note>
-            </Chord>
+            </Rest>
           </voice>
         </Measure>
       <Measure>
