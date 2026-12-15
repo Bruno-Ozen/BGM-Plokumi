@@ -29,10 +29,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Git subtree
+      - name: Verify Git subtree
         run: |
-          sudo apt-get update
-          sudo apt-get install -y git-subtree
+          git --version
+          git subtree --help
 
       - name: Download latest stable MuseScore 4
         run: |
