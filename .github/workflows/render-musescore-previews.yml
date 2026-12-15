@@ -140,7 +140,8 @@ jobs:
             libegl1 \
             libopengl0 \
             libjack0 \
-            libpipewire-0.3-0
+            libpipewire-0.3-0 \
+            libxcb-cursor0
 
       - name: Extract MuseScore AppImage
         run: |
