@@ -141,7 +141,8 @@ jobs:
             libopengl0 \
             libjack0 \
             libpipewire-0.3-0 \
-            libxcb-cursor0
+            libxcb-cursor0 \
+            xvfb
 
       - name: Extract MuseScore AppImage
         run: |
@@ -154,11 +155,11 @@ jobs:
 
       - name: Verify MuseScore
         run: |
-          QT_QPA_PLATFORM=offscreen "$MUSESCORE_BIN" --version
+          xvfb-run -a "$MUSESCORE_BIN" --version
 
       - name: Render MP3 previews
         run: |
-          QT_QPA_PLATFORM=offscreen python3 tools/audio/render_musescore_previews.py
+          xvfb-run -a python3 tools/audio/render_musescore_previews.py
 
       - name: Commit updated MP3 previews
         run: |
