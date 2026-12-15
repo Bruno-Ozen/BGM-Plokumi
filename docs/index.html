@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BGM-Plokumi — Soundtrack Previews</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <h1>BGM-Plokumi</h1>
+      <p class="subtitle">
+        MuseScore 4 demonstrative soundtrack previews for <strong>Plokumi</strong>.
+        Final in-game audio is produced separately in a DAW.
+      </p>
+    </header>
+
+    <section class="player-card" aria-labelledby="now-playing-heading">
+      <div class="player-meta">
+        <span id="now-playing-heading" class="eyebrow">Now Selected</span>
+        <h2 id="track-title" class="track-title">Loading catalog...</h2>
+        <div class="status-row">
+          <span id="player-status" class="status-badge" role="status" aria-live="polite">
+            Initializing
+          </span>
+          <span id="time-display" class="time-display">0:00 / 0:00</span>
+        </div>
+      </div>
+
+      <audio id="audio-player" class="audio-element" controls preload="metadata">
+        Your browser does not support HTML5 audio playback.
+      </audio>
+
+      <p id="error-banner" class="error-banner" role="alert" hidden></p>
+    </section>
+
+    <section class="playlist-card" aria-labelledby="playlist-heading">
+      <div class="playlist-header">
+        <h2 id="playlist-heading">Playlist</h2>
+        <span id="track-count" class="track-count">0 tracks</span>
+      </div>
+
+      <ul id="playlist" class="playlist" aria-label="Soundtrack tracks"></ul>
+      <p id="empty-state" class="empty-state" hidden>
+        No MP3 previews are published yet.
+      </p>
+    </section>
+  </main>
+
+  <script src="./script.js" defer></script>
+</body>
+</html>

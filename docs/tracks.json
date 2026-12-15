@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "tracks": [
+    {
+      "id": "kumiplok-main-theme/kumiplok-main-theme",
+      "title": "Kumiplok - Main Theme (from Plokumi)",
+      "file": "audio/kumiplok-main-theme/kumiplok-main-theme.mp3",
+      "category": "kumiplok-main-theme",
+      "size_bytes": 2963747
+    }
+  ]
+}
