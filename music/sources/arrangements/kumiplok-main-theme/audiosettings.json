@@ -60,7 +60,7 @@
                     "vendor": "Plogue Art et Technologie, Inc"
                 },
                 "unitConfiguration": {
-                    "componentState": "AAAAAP4BAABDRUdQUAUAAHicjVTbjqJAEH33Kzr9roDihUScoJhZkjVOgvO8KZpW2e2LC407u1+/JShjNuP08gJ16tTtkKr505sU5MzLqtAqpN7ApeRp0ZtHZQEpnPmdK5gNKTmVOq+ZSWIEXM+nix7BZ55yYwp1qMjPGkRhfqOXksqUHCTCIR1hqIS3tEEiITTbLEM6dP0ZJZskTra12eicN2FQGy3BYNFUaBNS7EgUZ9760ahYSIPLCwQg4JE+4Zeyg4qJK7ziyvAypBOkH4TOQOxq1TSCgHPrGbOTIm8wBRKTO5LnBThZWSvdP56YE0fxNiVfYmeZLL8m2916FaUkXpPoFVt2nvs7/UuR1bEu2ZGkIE8Ca5CXUn/nzDgbULlGZFDt/1CSgfqRYLE+TthpipXZEZTionWctEDpJj4l5r3fU/atBHXgV4pBo2oc8u5TM4N/q9MHZZW1aex22mbiDRTqNvEZRN3q7XzE8DqG+4AxtDJGVoZvZYytjImVMbUyZlZGYGV4rp1iV9Wzy+rZdfXswnoPlX2BEuQ/wnmPKN7obqbB2B0Fo6nrjoNgMnX9T6KG/xM1dy47ev1e7/e4VfdLez0E7e5GMiu4Yvx905r7dH+//KC5X6y7JLcyz6/JLScwg7cm6S5Pa687u+ICu+D5DrJ2HzHH3Lldy0XvL8ioaOw="
+                    "componentState": "AAAAAP4BAABDRUdQUwUAAHicjVTbjpswEH3PV1h+T8CBXJCSrEiItkiNshLZ52owTkJr7BRMuu3XdxYCG1VNXZ48Z87cDppZPL0VklxFWeVaLSkbuZQ8rQaLsMwhgau4cwXzMSWXUmc1N3GEgMt8uhoQ/BaJMCZXp4p8r0Hm5id6KalMKaBAeEk9DC3gLWmQUErNd+slHbv+nJJdHMX72ux0JpowqI0uwGDRRGqzpNiRzK+i9aNR8TZfxUECIowMiXivO6q4vMEboYwol3SK/JPUKchDrZpOEHC6pjE9ybMGU1BgdqcQWQ5OWtZKD88X7kRhtE/Ip8hZx+vP8f6w3YQJibYkfMWenefhQf9QZHOuS34mCRQXiTXIS6m/Cm6cHahMIzKqjr8oSUF9i7HYEEfsRcXK/AxKCdk6LlqidlOfEvPR7yX9UoI6iRvFoFE1juLuqbnB39ULNPYQq00DtOM2I+8gV93IV5B1q7jzNwbrGe4DxtjK8KwM38qYWBlTK2NmZcytjMDKYK6dYleV2WVldl2ZXVj2UNkXKKH4Qzj2iMK8u5lGE9cLvJnrToJgOnP9f0SN/ydq4bwv6e29PR5xre63tjsF7faGRZoLxcXHrjUn6v6E+UFzwnh/TLo6z69xlxS4wXMT98entbe9XQmJbYjsAGm7kZhj4XQHczX4DVIfaXE="
                 }
             },
             "instrumentId": "mandola",
@@ -229,7 +229,7 @@
                 "balance": 0,
                 "fxChain": {
                 },
-                "volumeDb": -2
+                "volumeDb": 7.300000190734863
             },
             "partId": "6",
             "soloMuteState": {
@@ -271,7 +271,7 @@
                 "balance": 0,
                 "fxChain": {
                 },
-                "volumeDb": 4
+                "volumeDb": 6
             },
             "partId": "4",
             "soloMuteState": {
@@ -313,7 +313,7 @@
                 "balance": 0,
                 "fxChain": {
                 },
-                "volumeDb": 2
+                "volumeDb": 5.300000190734863
             },
             "partId": "7",
             "soloMuteState": {
@@ -352,7 +352,7 @@
                 "balance": 0,
                 "fxChain": {
                 },
-                "volumeDb": 0
+                "volumeDb": 5.300000190734863
             },
             "partId": "5",
             "soloMuteState": {
@@ -394,7 +394,7 @@
                 "balance": 0,
                 "fxChain": {
                 },
-                "volumeDb": 12
+                "volumeDb": 7.300000190734863
             },
             "partId": "1",
             "soloMuteState": {
